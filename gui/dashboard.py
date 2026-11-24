@@ -2,22 +2,26 @@ import tkinter as tk
 from tkinter import ttk
 import db
 
-db.create_tables()
+def display_dashboard(parent):
+    frame = tk.Frame(parent)
 
-modules = db.get_modules()
-print(len(modules), "modules gevonden")
+    tabel = ttk.Treeview(frame, columns=("omschrijving", "deadline", "uren", "prioriteit", "status"), show="headings",)
+    tabel.heading("omschrijving", text="Omschrijving")
+    tabel.heading("deadline", text="Deadline")
+    tabel.heading("uren", text="Uren")
+    tabel.heading("prioriteit", text="Prioriteit")
+    tabel.heading("status", text="Status")
+    tabel.pack(fill="both", expand=True)
 
-root = tk.Tk()
-root.title("Studieplanner")
+    def show_taken(modules_id):
+        tabel.delete(*tabel.get_children()) # Treeview leegmaken, opnieuw halen uit de database, opnieuw tonen
+        for taak in db.get_taken(modules_id):
+            tabel.insert("", tk.END, values=(
+                taak["omschrijving"],
+                taak["deadline"],
+                taak["geschatte_uren"],
+                taak["prioriteit"],
+                taak["status"]
+            ))
 
-tabel = ttk.Treeview(root, columns=("id", "naam", "omschrijving"), show="headings", height=10)
-tabel.heading("id", text="ID")
-tabel.heading("naam", text="Naam")
-tabel.heading("omschrijving", text="Omschrijving")
-tabel.column("id", width=50)
-tabel.pack(fill="both", expand=True)
-
-for module in db.get_modules():
-    tabel.insert("", tk.END, values=(module["id"], module["naam"], module["omschrijving"]))
-
-root.mainloop()
+    return frame, show_taken

@@ -1,16 +1,28 @@
 import tkinter as tk
-from tkinter import ttk
+import db
+
+from gui.sidebar import display_sidebar
+from gui.dashboard import display_dashboard
 
 def main():
-    root = tk.Tk()
+    db.create_tables()
 
-    width = root.winfo_screenwidth()
-    height = root.winfo_screenheight()
+    window = tk.Tk()
+    window.geometry(f"{window.winfo_screenmmwidth()}x{window.winfo_screenmmheight()}")
+    window.title("Studieplanner")
 
-    root.geometry(f"{width}x{height}")
-    root.title("Studieplanner")
+    window.columnconfigure(0, weight=0)
+    window.columnconfigure(1, weight=1)
+    window.rowconfigure(0, weight=1)
 
-    root.mainloop()
+    container, show_taken = display_dashboard(window)
+    container.grid(row=0, column=1, sticky="nsew")
+
+    sidebar = display_sidebar(window, show_taken)
+    sidebar.grid(row=0, column=0, sticky="nsw")
+
+
+    window.mainloop()
 
 if __name__ == '__main__':
     main()

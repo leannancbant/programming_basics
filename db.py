@@ -45,5 +45,12 @@ def get_modules():
     with get_connection() as conn:
         return conn.execute("SELECT * FROM modules").fetchall()
 
+def get_taken(modules_id):
+    with get_connection() as conn:
+        return conn.execute("SELECT * FROM taken WHERE modules_id = ?", (modules_id,)).fetchall() # komma nodig in de parameter om een tuple te maken
+
 if __name__ == "__main__":
     create_tables()
+    add_testdata()
+    for taak in get_taken(1):
+        print(dict(taak))
